@@ -21,7 +21,8 @@ You can use it by by choosing Add > New Item > Global Application Class in Visua
 Select Website >>Add New Item (or Project >> Add New Item if you're using the Visual Studio web project model) and choose the Global Application Class template.
 
 After you have added the global.asax file, you will find that Visual Studio has added Application Event handlers:
-```<%@ Application Language="C#" %>
+```
+<%@ Application Language="C#" %>
 <script runat="server">
     void Application_Start(object sender, EventArgs e)
     {
@@ -57,9 +58,77 @@ Global.asax can handle 2 types of applications events -  ones that get invoked o
 Let’s review first the methods corresponding to events that fire on each request and they occur only under specific conditions, i.e. request/response related events. We will provide also a few examples for some of the requests.
 
 **Application_BeginRequest**: fired each time a new request comes in. It's the first event fired for a request, which is often a page request (URL) that a user enters.
+```
+{
+protected void Application_BeginRequest(Object sender, EventArgs e) 
+ {
+   Application.Lock();
+   Application["appCtr"] = (int) Application["appCtr"] + 1;
+   Application.UnLock(); 
+ }
+```
 
 **Application_EndRequest**: fired at the end of each request, just before the objects are released and reclaimed. It's a suitable point for cleanup code.
 
+**Application_PreRequestHandlerExecute**: fired before the appropriate HTTP handler executes the request.
+
+```
+{
+protected void Application_PreRequestHandlerExecute(object sender, EventArgs e)
+{
+    LogManager.Current.WriteEntry(new WebLogEntry()
+    {
+        ErrorLevel = ErrorLevels.Message,
+        Message = "PreRequestHandlerExecute"
+    });
+}
+```
+**Application_PostRequestHandlerExecute**: fired after HTTP handler has executed the request.
+
+**Applcation_PreSendRequestHeaders**: fired before the ASP.NET page framework sends HTTP headers to a requesting client (browser).
+
+**Application_PreSendContent**: fired before the ASP.NET page framework sends content to a requesting client (browser).
+
+**Application_AcquireRequestState**: this method is fired just before session-specific information is retrieved for the client and used to populate the session collection.
+
+**Application_ReleaseRequestState**: this method is fired when the session-specific information is about to be serialized from the Session collection so that it's available for the next request.
+
+**Application_ResolveRequestCache**: fired when the ASP.NET page framework completes an authorization request. It allows caching modules to serve the request from the cache, thus bypassing handler execution.
+
+**Application_UpdateRequestCache**: fired before the information is added to output cache of the page.
+
+**Application_AuthenticateRequest**: fired just before the user credentials are authenticated. You can specify your own authentication logic over here.
+
+**Application_AuthorizeRequest**: fired on successful authentication of user’s credentials. You can use this method to give authorization rights to the user.
+
+The second type of events are the ones that don't get fired with every request. You can see them listed below.
+
+**Application_Init**: fired when an application initializes or is first called. It's invoked for all HttpApplication object instances.
+
+**Application_Disposed**: fired just before an application is destroyed. This is the ideal location for cleaning up previously used resources.
+
+**Application_Error**: fired when an unhandled exception is encountered within the application.
+
+```
+{
+protected void Application_Error(Object sender, EventArgs e)
+{
+    Response.Write("<font face=\"Tahoma\" size=\"2\" color=\"red\">");
+    Response.Write("Oops! Looks like an error occurred!!<hr></font>");
+    Response.Write("<font face=\"Arial\" size=\"2\">");
+    Response.Write(Server.GetLastError().Message.ToString());
+    Response.Write("<hr>" + Server.GetLastError().ToString());
+    Server.ClearError();
+}
+```
+
+**Application_Start**: fired when the first instance of the HttpApplication class is created. It allows you to create objects that are accessible by all HttpApplication instances.
+
+**Application_End**: fired when the last instance of an HttpApplication class is destroyed. It's fired only once during an application's lifetime.
+
+**Session_Start**: fired when a new user visits the application Web site.
+
+**Session_End**: this method is invoked whenever the user's session ends. A session ends when your code explicitly releases it or when it times out after there have been no more requests received within a given timeout period (typically 20 minutes).
 
 
 # Additional code samples
@@ -76,12 +145,7 @@ public class Global : HttpApplication
     Application["appCtr"] = 0;
     Application["noOfUsers"] = 0;
  }
- protected void Application_BeginRequest(Object sender, EventArgs e) 
- {
-   Application.Lock();
-   Application["appCtr"] = (int) Application["appCtr"] + 1;
-   Application.UnLock(); 
- }
+ 
  
  protected void Session_Start(Object sender, EventArgs e) 
  {
