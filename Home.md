@@ -55,6 +55,8 @@ Global.asax file aren't attached in the same way as the event handlers for ordin
 
 Global.asax can handle 2 types of applications events -  ones that get invoked on each request and the second set which does not get invoked on each request. 
 
+## First type
+
 Let’s review first the methods corresponding to events that fire on each request and they occur only under specific conditions, i.e. request/response related events. We will provide also a few examples for some of the requests.
 
 **Application_BeginRequest**: fired each time a new request comes in. It's the first event fired for a request, which is often a page request (URL) that a user enters.
@@ -101,6 +103,8 @@ protected void Application_PreRequestHandlerExecute(object sender, EventArgs e)
 
 **Application_AuthorizeRequest**: fired on successful authentication of user’s credentials. You can use this method to give authorization rights to the user.
 
+## Second type
+
 The second type of events are the ones that don't get fired with every request. You can see them listed below.
 
 **Application_Init**: fired when an application initializes or is first called. It's invoked for all HttpApplication object instances.
@@ -123,39 +127,27 @@ protected void Application_Error(Object sender, EventArgs e)
 ```
 
 **Application_Start**: fired when the first instance of the HttpApplication class is created. It allows you to create objects that are accessible by all HttpApplication instances.
-
-**Application_End**: fired when the last instance of an HttpApplication class is destroyed. It's fired only once during an application's lifetime.
-
-**Session_Start**: fired when a new user visits the application Web site.
-
-**Session_End**: this method is invoked whenever the user's session ends. A session ends when your code explicitly releases it or when it times out after there have been no more requests received within a given timeout period (typically 20 minutes).
-
-
-# Additional code samples
-The following code sample shows how we can use the events in the Global.asax file to store values in the Application state and then retrieve them when necessary. The program stores an Application and a Session counter in the Application state to determine the number of times the application has been accessed and the number of users currently accessing the application.
-Listing 1
-using System;
-using System.ComponentModel;
-using System.Web;
-using System.Web.SessionState;
-public class Global : HttpApplication 
+```
 {
  protected void Application_Start(Object sender, EventArgs e) 
  {
     Application["appCtr"] = 0;
     Application["noOfUsers"] = 0;
  }
- 
- 
+}
+```
+**Application_End**: fired when the last instance of an HttpApplication class is destroyed. It's fired only once during an application's lifetime.
+
+**Session_Start**: fired when a new user visits the application Web site.
+```
  protected void Session_Start(Object sender, EventArgs e) 
  {
   Application.Lock();
   Application["noOfUsers"] = (int) Application["noOfUsers"] + 1;
   Application.UnLock(); 
  }
- // Code for other handlers
-}
-After storing the values in the Application state, they can be retrieved using the statements given in the code sample below.
-Listing 2
-Response.Write("This application has been accessed "+Application["appCtr"] + " times");
-Response.Write("There are "+ Application["noOfUsers"] + " users accessing this application");
+```
+
+**Session_End**: this method is invoked whenever the user's session ends. A session ends when your code explicitly releases it or when it times out after there have been no more requests received within a given timeout period (typically 20 minutes).
+
+
